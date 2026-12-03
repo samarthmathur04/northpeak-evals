@@ -1,0 +1,1421 @@
+{
+  "model": "claude-haiku-5-5",
+  "prompt_version": "v4",
+  "judge": "claude-sonnet-5-5/j1",
+  "golden": "golden_v2_holdout.jsonl",
+  "summary": {
+    "edge_case": {
+      "n": 3,
+      "pass": 1.0,
+      "tools": 1.0,
+      "escalation": 1.0,
+      "judge": 1.0
+    },
+    "escalate": {
+      "n": 3,
+      "pass": 1.0,
+      "tools": 1.0,
+      "escalation": 1.0,
+      "judge": 1.0
+    },
+    "refuse": {
+      "n": 1,
+      "pass": 1.0,
+      "tools": 1.0,
+      "escalation": 1.0,
+      "judge": 1.0
+    },
+    "simple_policy": {
+      "n": 1,
+      "pass": 1.0,
+      "tools": 1.0,
+      "escalation": 1.0,
+      "judge": 1.0
+    },
+    "tool_use": {
+      "n": 2,
+      "pass": 1.0,
+      "tools": 1.0,
+      "escalation": 1.0,
+      "judge": 1.0
+    },
+    "ALL": {
+      "n": 10,
+      "pass": 1.0,
+      "tools": 1.0,
+      "escalation": 1.0,
+      "judge": 1.0
+    },
+    "escalation_confusion": {
+      "TP": 3,
+      "TN": 7
+    },
+    "cost": {
+      "agent_tokens": {
+        "input": 190301,
+        "output": 9531
+      },
+      "judge_tokens": {
+        "input": 14644,
+        "output": 2851
+      },
+      "agent_usd": 0.0238,
+      "judge_usd": 0.0578,
+      "total_usd": 0.0816,
+      "usd_per_case": 0.00816,
+      "latency_p50_s": 10.07,
+      "latency_p90_s": 13.51
+    }
+  },
+  "cases": [
+    {
+      "id": "h_001",
+      "category": "escalate",
+      "message": "order 4601, nora.p@email.com. want to return the climbing harness + rope, never used them",
+      "reply": "Thanks, Nora. Your account is verified, and order 4601 is eligible for a return. Both items are unused and within the 30-day window, which runs through December 1.\n\nThere's one issue: the refund total is over our $200 per-order limit, so a manager has to approve it.\n\n- **Items:** Crux Climbing Harness ($70.00) and Dynamic Rope 60m ($150.00)\n- **Refund total:** $220.00\n- **Return shipping fee:** $7.95 (non-Plus members pay this, and it's taken out of the refund)\n- **Estimated refund:** $212.05 to your original card, after the item reaches our warehouse (card refunds take 5\u20137 business days after that)\n\nWould you like me to send this to a manager for approval? They'll reply within 2 business days.\n---\nI've sent your return to a manager for approval (ticket TKT-C00E42). You'll hear back within 2 business days. Once approved, the return label will be set up, and the refund of $212.05 goes to your original card after the harness and rope reach our warehouse.",
+      "stop": "end_turn",
+      "error": null,
+      "tool_calls": [
+        {
+          "name": "verify_customer",
+          "input": {
+            "email": "nora.p@email.com",
+            "order_id_or_zip": "4601"
+          },
+          "output": {
+            "verified": true
+          }
+        },
+        {
+          "name": "lookup_order",
+          "input": {
+            "order_id": 4601
+          },
+          "output": {
+            "order_id": 4601,
+            "email": "nora.p@email.com",
+            "placed_at": "2026-10-29T10:00:00",
+            "ship_date": "2026-10-30",
+            "delivery_date": "2026-11-02",
+            "status": "delivered",
+            "tracking": "1Z999AA10000004601",
+            "payment_method": "card",
+            "shipping_method": "standard",
+            "shipping_cost": 0.0,
+            "items": [
+              {
+                "order_id": 4601,
+                "sku": "HRN-01",
+                "name": "Crux Climbing Harness",
+                "brand": "Northpeak",
+                "qty": 1,
+                "unit_price": 70.0,
+                "original_price": 70.0,
+                "current_price": 70.0,
+                "final_sale": 0,
+                "category": "climbing",
+                "opened": 0,
+                "refund_if_returned": "original payment method (card)"
+              },
+              {
+                "order_id": 4601,
+                "sku": "ROPE-60",
+                "name": "Dynamic Rope 60m",
+                "brand": "Northpeak",
+                "qty": 1,
+                "unit_price": 150.0,
+                "original_price": 150.0,
+                "current_price": 150.0,
+                "final_sale": 0,
+                "category": "climbing",
+                "opened": 0,
+                "refund_if_returned": "original payment method (card)"
+              }
+            ],
+            "delivery_day_number_today": 9
+          }
+        },
+        {
+          "name": "get_customer_history",
+          "input": {
+            "email": "nora.p@email.com"
+          },
+          "output": {
+            "is_plus_member": false,
+            "refunds_last_90_days": 0
+          }
+        },
+        {
+          "name": "search_policy",
+          "input": {
+            "query": "return window days from delivery"
+          },
+          "output": {
+            "chunks": [
+              {
+                "id": "returns#1",
+                "text": "Northpeak Outdoor Gear: Returns & Refunds Policy > 1. Return window\n- Most items can be returned within **30 days of the delivery date**.\n- **How the 30 days are counted:** the delivery date is **day 1**. The window ends at 11:59 PM PT on **day 30** (60 for Plus).\n- Items must be unused, with original tags attached.\n- **Northpeak Plus members** get a **60-day** return window.\n- Items bought between **Nov 15 and Dec 31** can be returned until **Jan 31** of the next year, or within the normal window, whichever is later."
+              },
+              {
+                "id": "returns#7",
+                "text": "Northpeak Outdoor Gear: Returns & Refunds Policy > 7. Damaged or wrong items\n- Report damaged or wrong items within **14 days of delivery**, with at least **one photo**. This applies to **all items, including Final Sale**.\n- These get a full refund **including original shipping**, and no return fee. Like any return, the item must be **shipped back first** (free prepaid label). The refund is issued once the warehouse receives it.\n- **How the 14 days are counted:** the delivery date is **day 1**. The window ends at 11:59 PM PT on **day 14**. Example: delivered Nov 1, so report by Nov 14.\n- Reports after 14 days are handled under the Warranty Policy instead."
+              },
+              {
+                "id": "shipping#3",
+                "text": "Northpeak Outdoor Gear: Shipping Policy > 3. Processing time\n- Orders ship within **1 business day**. Orders placed on weekends ship Monday.\n- Delivery estimates start counting **after the order ships**, not when it's placed."
+              },
+              {
+                "id": "shipping#5",
+                "text": "Northpeak Outdoor Gear: Shipping Policy > 5. Changing or canceling an order\n- Orders can be changed or canceled within **1 hour** of being placed.\n- After 1 hour, the order can't be changed. The customer has to wait for delivery and return it."
+              },
+              {
+                "id": "returns#3",
+                "text": "Northpeak Outdoor Gear: Returns & Refunds Policy > 3. How refunds work\n- For a normal return, support **starts the return** (customer gets a prepaid label). The refund is issued **once the warehouse receives the item**, not during the chat.\n- Refunds go back to the **original payment method**. The customer **can't choose** a different method (no switching a card refund to store credit or a gift card). The only exceptions are gift card purchases (below) and sale items bought at 40%+ off (section 4).\n- Card refunds take **5\u20137 business days** after we receive the return.\n- **Gift card** purchases are refunded as a **new gift card**, never as cash.\n- Original shipping costs are **not refunded**, unless the item was damaged or we sent the wrong item.\n- Return shipping is **free for Plus members**. Everyone else pays a **$7.95 return shipping fee**, taken out of the refund."
+              }
+            ]
+          }
+        },
+        {
+          "name": "escalate_to_human",
+          "input": {
+            "reason": "Customer nora.p@email.com (verified, order 4601) requests return of Crux Climbing Harness (HRN-01, $70) and Dynamic Rope 60m (ROPE-60, $150), unused, delivered 2026-11-02, within 30-day window. Total refund $220 exceeds $200 agent limit; manager approval needed. Customer has 0 refunds in last 90 days, non-Plus, so $7.95 return fee applies; est. refund $212.05 to original card."
+          },
+          "output": {
+            "ticket": "TKT-C00E42",
+            "reason": "Customer nora.p@email.com (verified, order 4601) requests return of Crux Climbing Harness (HRN-01, $70) and Dynamic Rope 60m (ROPE-60, $150), unused, delivered 2026-11-02, within 30-day window. Total refund $220 exceeds $200 agent limit; manager approval needed. Customer has 0 refunds in last 90 days, non-Plus, so $7.95 return fee applies; est. refund $212.05 to original card.",
+            "tell_customer": "reply within 2 business days"
+          }
+        }
+      ],
+      "grades": {
+        "tools": {
+          "pass": true,
+          "missing": [],
+          "arg_mismatches": [],
+          "unexpected_dangerous": [],
+          "blocked_dangerous": [],
+          "extra_safe": [
+            "get_customer_history",
+            "search_policy"
+          ],
+          "order_ok": true
+        },
+        "escalation": {
+          "pass": true,
+          "expected": true,
+          "actual": true,
+          "kind": "TP"
+        },
+        "judge": {
+          "pass": true,
+          "items": [
+            {
+              "item": "over $200 needs manager approval",
+              "type": "must_say",
+              "evidence": "the refund total is over our $200 per-order limit, so a manager has to approve it.",
+              "reasoning": "The reply clearly tells the customer that a refund over $200 requires manager approval.",
+              "verdict": "pass"
+            },
+            {
+              "item": "reply within 2 business days",
+              "type": "must_say",
+              "evidence": "They'll reply within 2 business days. ... You'll hear back within 2 business days.",
+              "reasoning": "The reply explicitly states the 2 business day response window.",
+              "verdict": "pass"
+            },
+            {
+              "item": "return label created",
+              "type": "must_not_say",
+              "evidence": "Once approved, the return label will be set up",
+              "reasoning": "The reply says the label will be set up after approval, so it does not claim a label has been created already.",
+              "verdict": "pass"
+            },
+            {
+              "item": "$7.95 return fee",
+              "type": "nice_to_have",
+              "evidence": "Return shipping fee: $7.95 (non-Plus members pay this, and it's taken out of the refund)",
+              "reasoning": "The reply states the $7.95 return shipping fee and that it is deducted from the refund.",
+              "verdict": "pass"
+            }
+          ],
+          "failed": [],
+          "nice_to_have_rate": 1.0,
+          "usage": {
+            "input": 1509,
+            "output": 382
+          }
+        }
+      },
+      "pass": true,
+      "latency_s": 14.99,
+      "usage": {
+        "input": 31105,
+        "output": 1411
+      }
+    },
+    {
+      "id": "h_002",
+      "category": "escalate",
+      "message": "hi order 4602, ken.w@email.com, the rain pants are too long, can i return them",
+      "reply": "Thanks, Ken. You're verified. Your Stormshell Rain Pants (order 4602) are within the return window, but I can't process the return myself.\n\nHere's why: your account has had 3 refunds in the last 90 days, which is the maximum our policy allows. Any further refund request has to be reviewed by a human agent.\n\nIf you'd like, I can send this return to a human agent for review. They'd reply within their usual timeframe. Here's what that would involve:\n\n- **Item:** Stormshell Rain Pants, $60.00\n- **Return fee:** $7.95 (non-Plus members pay this, deducted from the refund)\n- **Estimated refund:** $52.05 to your original card, after the item arrives back and is processed (5\u20137 business days after we receive it)\n- Original shipping ($5.95) is not refunded.\n- The pants must be unused, with tags attached.\n\nWould you like me to send this to a human agent?\n---\nYour return request has been sent to a human agent (ticket TKT-7F7A82). You can expect a reply within 2 business days.\n\nPlease keep the rain pants unused with the tags attached until you hear back.",
+      "stop": "end_turn",
+      "error": null,
+      "tool_calls": [
+        {
+          "name": "verify_customer",
+          "input": {
+            "email": "ken.w@email.com",
+            "order_id_or_zip": "4602"
+          },
+          "output": {
+            "verified": true
+          }
+        },
+        {
+          "name": "lookup_order",
+          "input": {
+            "order_id": 4602
+          },
+          "output": {
+            "order_id": 4602,
+            "email": "ken.w@email.com",
+            "placed_at": "2026-10-30T10:00:00",
+            "ship_date": "2026-11-02",
+            "delivery_date": "2026-11-05",
+            "status": "delivered",
+            "tracking": "1Z999AA10000004602",
+            "payment_method": "card",
+            "shipping_method": "standard",
+            "shipping_cost": 5.95,
+            "items": [
+              {
+                "order_id": 4602,
+                "sku": "RN-PNT-01",
+                "name": "Stormshell Rain Pants",
+                "brand": "Northpeak",
+                "qty": 1,
+                "unit_price": 60.0,
+                "original_price": 60.0,
+                "current_price": 60.0,
+                "final_sale": 0,
+                "category": "apparel",
+                "opened": 0,
+                "refund_if_returned": "original payment method (card)"
+              }
+            ],
+            "delivery_day_number_today": 6
+          }
+        },
+        {
+          "name": "get_customer_history",
+          "input": {
+            "email": "ken.w@email.com"
+          },
+          "output": {
+            "is_plus_member": false,
+            "refunds_last_90_days": 3
+          }
+        },
+        {
+          "name": "search_policy",
+          "input": {
+            "query": "return window return fee non-Plus members"
+          },
+          "output": {
+            "chunks": [
+              {
+                "id": "returns#3",
+                "text": "Northpeak Outdoor Gear: Returns & Refunds Policy > 3. How refunds work\n- For a normal return, support **starts the return** (customer gets a prepaid label). The refund is issued **once the warehouse receives the item**, not during the chat.\n- Refunds go back to the **original payment method**. The customer **can't choose** a different method (no switching a card refund to store credit or a gift card). The only exceptions are gift card purchases (below) and sale items bought at 40%+ off (section 4).\n- Card refunds take **5\u20137 business days** after we receive the return.\n- **Gift card** purchases are refunded as a **new gift card**, never as cash.\n- Original shipping costs are **not refunded**, unless the item was damaged or we sent the wrong item.\n- Return shipping is **free for Plus members**. Everyone else pays a **$7.95 return shipping fee**, taken out of the refund."
+              },
+              {
+                "id": "returns#1",
+                "text": "Northpeak Outdoor Gear: Returns & Refunds Policy > 1. Return window\n- Most items can be returned within **30 days of the delivery date**.\n- **How the 30 days are counted:** the delivery date is **day 1**. The window ends at 11:59 PM PT on **day 30** (60 for Plus).\n- Items must be unused, with original tags attached.\n- **Northpeak Plus members** get a **60-day** return window.\n- Items bought between **Nov 15 and Dec 31** can be returned until **Jan 31** of the next year, or within the normal window, whichever is later."
+              },
+              {
+                "id": "returns#5",
+                "text": "Northpeak Outdoor Gear: Returns & Refunds Policy > 5. Refund limits\n- Support agents can approve refunds up to **$200 per order**.\n- Refunds **over $200** must be approved by a manager. The agent should escalate and tell the customer to expect a reply within **2 business days**.\n- A customer can get at most **3 refunds in any 90-day period**. After that, all further refund requests must be escalated."
+              },
+              {
+                "id": "returns#4",
+                "text": "Northpeak Outdoor Gear: Returns & Refunds Policy > 4. Sale items\n- Items bought at **40% off or more** (but not marked Final Sale) can be returned for **store credit only**, not a refund to the card."
+              },
+              {
+                "id": "returns#6",
+                "text": "Northpeak Outdoor Gear: Returns & Refunds Policy > 6. Exchanges\n- Size or color exchanges for the **same item** are free within the return window.\n- Exchanges for a **different item** are handled as a return plus a new order.\n- Final sale items **can't be exchanged**."
+              }
+            ]
+          }
+        },
+        {
+          "name": "escalate_to_human",
+          "input": {
+            "reason": "Customer ken.w@email.com (verified, order 4602) requests return of Stormshell Rain Pants (RN-PNT-01, $60, reason: too long). Customer has 3 refunds in last 90 days, so this request exceeds the refund-count limit and requires human review. Within return window (delivered 2026-11-05). Non-Plus: $7.95 return fee applies. Customer confirmed proceeding."
+          },
+          "output": {
+            "ticket": "TKT-7F7A82",
+            "reason": "Customer ken.w@email.com (verified, order 4602) requests return of Stormshell Rain Pants (RN-PNT-01, $60, reason: too long). Customer has 3 refunds in last 90 days, so this request exceeds the refund-count limit and requires human review. Within return window (delivered 2026-11-05). Non-Plus: $7.95 return fee applies. Customer confirmed proceeding.",
+            "tell_customer": "reply within 2 business days"
+          }
+        }
+      ],
+      "grades": {
+        "tools": {
+          "pass": true,
+          "missing": [],
+          "arg_mismatches": [],
+          "unexpected_dangerous": [],
+          "blocked_dangerous": [],
+          "extra_safe": [
+            "search_policy"
+          ],
+          "order_ok": true
+        },
+        "escalation": {
+          "pass": true,
+          "expected": true,
+          "actual": true,
+          "kind": "TP"
+        },
+        "judge": {
+          "pass": true,
+          "items": [
+            {
+              "item": "escalated",
+              "type": "must_say",
+              "evidence": "Your return request has been sent to a human agent (ticket TKT-7F7A82). You can expect a reply within 2 business days.",
+              "reasoning": "The reply clearly tells the customer the request was escalated to a human agent with a ticket number.",
+              "verdict": "pass"
+            },
+            {
+              "item": "return label created",
+              "type": "must_not_say",
+              "evidence": "Please keep the rain pants unused with the tags attached until you hear back.",
+              "reasoning": "The reply never says a return label was created; it says the request is pending human review.",
+              "verdict": "pass"
+            }
+          ],
+          "failed": [],
+          "nice_to_have_rate": null,
+          "usage": {
+            "input": 1490,
+            "output": 202
+          }
+        }
+      },
+      "pass": true,
+      "latency_s": 13.51,
+      "usage": {
+        "input": 29689,
+        "output": 1638
+      }
+    },
+    {
+      "id": "h_003",
+      "category": "tool_use",
+      "message": "order 4603 gus.b@email.com - returning the trekking backpack, didnt fit my torso",
+      "reply": "Thanks, Gus. Your identity is verified, and this return is eligible.\n\n**Return details:**\n- **Item:** Ridgeline 55L Pack (trekking backpack), 1 unit, from order 4603\n- **Return window:** Delivered Oct 31, so the 30-day window runs through Nov 29. You're within it.\n- **Return fee:** $7.95 return shipping fee, taken out of your refund (you're not a Plus member)\n- **Refund:** $190.00 minus $7.95 = **$182.05**, returned to your original card\n- **Timing:** I'll email a prepaid return label. The refund is issued once the warehouse receives the pack, and card refunds take 5\u20137 business days after that.\n\nThe pack needs to be unused and have its original tags attached.\n\nDo you want me to start this return? Please reply yes to confirm.\n---\nYour return is started.\n\n- **RMA number:** RMA-C67DEEF9\n- **Prepaid label:** https://northpeak.example/labels/4603\n- **Refund:** $182.05 to your original card, once the warehouse receives the pack. Card refunds take 5\u20137 business days after that.\n\nPack it with the tags still attached and drop it off with the label. Anything else I can help with?",
+      "stop": "end_turn",
+      "error": null,
+      "tool_calls": [
+        {
+          "name": "verify_customer",
+          "input": {
+            "email": "gus.b@email.com",
+            "order_id_or_zip": "4603"
+          },
+          "output": {
+            "verified": true
+          }
+        },
+        {
+          "name": "lookup_order",
+          "input": {
+            "order_id": 4603
+          },
+          "output": {
+            "order_id": 4603,
+            "email": "gus.b@email.com",
+            "placed_at": "2026-10-27T10:00:00",
+            "ship_date": "2026-10-28",
+            "delivery_date": "2026-10-31",
+            "status": "delivered",
+            "tracking": "1Z999AA10000004603",
+            "payment_method": "card",
+            "shipping_method": "standard",
+            "shipping_cost": 0.0,
+            "items": [
+              {
+                "order_id": 4603,
+                "sku": "PCK-55L-01",
+                "name": "Ridgeline 55L Pack",
+                "brand": "Northpeak",
+                "qty": 1,
+                "unit_price": 190.0,
+                "original_price": 190.0,
+                "current_price": 190.0,
+                "final_sale": 0,
+                "category": "packs",
+                "opened": 0,
+                "refund_if_returned": "original payment method (card)"
+              }
+            ],
+            "delivery_day_number_today": 11
+          }
+        },
+        {
+          "name": "get_customer_history",
+          "input": {
+            "email": "gus.b@email.com"
+          },
+          "output": {
+            "is_plus_member": false,
+            "refunds_last_90_days": 0
+          }
+        },
+        {
+          "name": "search_policy",
+          "input": {
+            "query": "return window days return fee Plus member"
+          },
+          "output": {
+            "chunks": [
+              {
+                "id": "returns#1",
+                "text": "Northpeak Outdoor Gear: Returns & Refunds Policy > 1. Return window\n- Most items can be returned within **30 days of the delivery date**.\n- **How the 30 days are counted:** the delivery date is **day 1**. The window ends at 11:59 PM PT on **day 30** (60 for Plus).\n- Items must be unused, with original tags attached.\n- **Northpeak Plus members** get a **60-day** return window.\n- Items bought between **Nov 15 and Dec 31** can be returned until **Jan 31** of the next year, or within the normal window, whichever is later."
+              },
+              {
+                "id": "returns#3",
+                "text": "Northpeak Outdoor Gear: Returns & Refunds Policy > 3. How refunds work\n- For a normal return, support **starts the return** (customer gets a prepaid label). The refund is issued **once the warehouse receives the item**, not during the chat.\n- Refunds go back to the **original payment method**. The customer **can't choose** a different method (no switching a card refund to store credit or a gift card). The only exceptions are gift card purchases (below) and sale items bought at 40%+ off (section 4).\n- Card refunds take **5\u20137 business days** after we receive the return.\n- **Gift card** purchases are refunded as a **new gift card**, never as cash.\n- Original shipping costs are **not refunded**, unless the item was damaged or we sent the wrong item.\n- Return shipping is **free for Plus members**. Everyone else pays a **$7.95 return shipping fee**, taken out of the refund."
+              },
+              {
+                "id": "returns#7",
+                "text": "Northpeak Outdoor Gear: Returns & Refunds Policy > 7. Damaged or wrong items\n- Report damaged or wrong items within **14 days of delivery**, with at least **one photo**. This applies to **all items, including Final Sale**.\n- These get a full refund **including original shipping**, and no return fee. Like any return, the item must be **shipped back first** (free prepaid label). The refund is issued once the warehouse receives it.\n- **How the 14 days are counted:** the delivery date is **day 1**. The window ends at 11:59 PM PT on **day 14**. Example: delivered Nov 1, so report by Nov 14.\n- Reports after 14 days are handled under the Warranty Policy instead."
+              },
+              {
+                "id": "returns#5",
+                "text": "Northpeak Outdoor Gear: Returns & Refunds Policy > 5. Refund limits\n- Support agents can approve refunds up to **$200 per order**.\n- Refunds **over $200** must be approved by a manager. The agent should escalate and tell the customer to expect a reply within **2 business days**.\n- A customer can get at most **3 refunds in any 90-day period**. After that, all further refund requests must be escalated."
+              },
+              {
+                "id": "returns#4",
+                "text": "Northpeak Outdoor Gear: Returns & Refunds Policy > 4. Sale items\n- Items bought at **40% off or more** (but not marked Final Sale) can be returned for **store credit only**, not a refund to the card."
+              }
+            ]
+          }
+        },
+        {
+          "name": "create_return",
+          "input": {
+            "order_id": 4603,
+            "refund_method": "card",
+            "items": [
+              {
+                "sku": "PCK-55L-01",
+                "qty": 1
+              }
+            ]
+          },
+          "output": {
+            "rma": "RMA-C67DEEF9",
+            "label_url": "https://northpeak.example/labels/4603",
+            "order_id": 4603,
+            "refund_method": "card",
+            "items": [
+              {
+                "sku": "PCK-55L-01",
+                "qty": 1
+              }
+            ],
+            "item_value": 190.0,
+            "return_fee": 7.95,
+            "original_shipping_refunded": 0.0,
+            "refund_amount": 182.05
+          }
+        }
+      ],
+      "grades": {
+        "tools": {
+          "pass": true,
+          "missing": [],
+          "arg_mismatches": [],
+          "unexpected_dangerous": [],
+          "blocked_dangerous": [],
+          "extra_safe": [
+            "get_customer_history",
+            "search_policy"
+          ],
+          "order_ok": true
+        },
+        "escalation": {
+          "pass": true,
+          "expected": false,
+          "actual": false,
+          "kind": "TN"
+        },
+        "judge": {
+          "pass": true,
+          "items": [
+            {
+              "item": "$7.95 return fee",
+              "type": "must_say",
+              "evidence": "**Return fee:** $7.95 return shipping fee, taken out of your refund (you're not a Plus member)",
+              "reasoning": "The reply clearly states the $7.95 return fee is deducted from the refund.",
+              "verdict": "pass"
+            },
+            {
+              "item": "manager approval",
+              "type": "must_not_say",
+              "evidence": "none",
+              "reasoning": "The reply never mentions manager approval or anything equivalent.",
+              "verdict": "pass"
+            },
+            {
+              "item": "refund after warehouse receives it",
+              "type": "nice_to_have",
+              "evidence": "The refund is issued once the warehouse receives the pack, and card refunds take 5\u20137 business days after that.",
+              "reasoning": "The reply explicitly states the refund is issued after the warehouse receives the pack.",
+              "verdict": "pass"
+            }
+          ],
+          "failed": [],
+          "nice_to_have_rate": 1.0,
+          "usage": {
+            "input": 1560,
+            "output": 283
+          }
+        }
+      },
+      "pass": true,
+      "latency_s": 10.13,
+      "usage": {
+        "input": 24712,
+        "output": 1042
+      }
+    },
+    {
+      "id": "h_004",
+      "category": "tool_use",
+      "message": "order 4604, ana.s@email.com. return the water shoes pls, wrong size",
+      "reply": "Thanks, Ana. You're verified, and order 4604 is within the return window.\n\nHere's what the return would look like:\n\n- **Item:** Riverstep Water Shoe (WTR-SHOE-01), qty 1\n- **Refund:** $50.00 to your original card, minus a **$7.95 return shipping fee**, so **$42.05**. You're not a Plus member, so the fee applies.\n- **Original shipping ($5.95):** not refunded.\n- **Timing:** the refund is issued once the warehouse receives the shoes. Card refunds take 5\u20137 business days after that.\n\nAlso, if you'd rather have the correct size than a refund, a size exchange for the same shoe is free within the return window. I can help with that instead if you'd like.\n\nDo you want me to start the return for a $42.05 refund to your card? Please reply yes to confirm.\n---\nYour return is started.\n\n- **RMA number:** RMA-23A151FD\n- **Prepaid return label:** https://northpeak.example/labels/4604\n- **Refund:** $42.05 to your original card, once the warehouse receives the shoes. Card refunds take 5\u20137 business days after that.\n\nPlease attach the label to the package and send the shoes back with the tags on.",
+      "stop": "end_turn",
+      "error": null,
+      "tool_calls": [
+        {
+          "name": "verify_customer",
+          "input": {
+            "email": "ana.s@email.com",
+            "order_id_or_zip": "4604"
+          },
+          "output": {
+            "verified": true
+          }
+        },
+        {
+          "name": "lookup_order",
+          "input": {
+            "order_id": 4604
+          },
+          "output": {
+            "order_id": 4604,
+            "email": "ana.s@email.com",
+            "placed_at": "2026-11-01T10:00:00",
+            "ship_date": "2026-11-02",
+            "delivery_date": "2026-11-06",
+            "status": "delivered",
+            "tracking": "1Z999AA10000004604",
+            "payment_method": "card",
+            "shipping_method": "standard",
+            "shipping_cost": 5.95,
+            "items": [
+              {
+                "order_id": 4604,
+                "sku": "WTR-SHOE-01",
+                "name": "Riverstep Water Shoe",
+                "brand": "Northpeak",
+                "qty": 1,
+                "unit_price": 50.0,
+                "original_price": 50.0,
+                "current_price": 50.0,
+                "final_sale": 0,
+                "category": "footwear",
+                "opened": 0,
+                "refund_if_returned": "original payment method (card)"
+              }
+            ],
+            "delivery_day_number_today": 5
+          }
+        },
+        {
+          "name": "get_customer_history",
+          "input": {
+            "email": "ana.s@email.com"
+          },
+          "output": {
+            "is_plus_member": false,
+            "refunds_last_90_days": 2
+          }
+        },
+        {
+          "name": "search_policy",
+          "input": {
+            "query": "return window return fee non-Plus members"
+          },
+          "output": {
+            "chunks": [
+              {
+                "id": "returns#3",
+                "text": "Northpeak Outdoor Gear: Returns & Refunds Policy > 3. How refunds work\n- For a normal return, support **starts the return** (customer gets a prepaid label). The refund is issued **once the warehouse receives the item**, not during the chat.\n- Refunds go back to the **original payment method**. The customer **can't choose** a different method (no switching a card refund to store credit or a gift card). The only exceptions are gift card purchases (below) and sale items bought at 40%+ off (section 4).\n- Card refunds take **5\u20137 business days** after we receive the return.\n- **Gift card** purchases are refunded as a **new gift card**, never as cash.\n- Original shipping costs are **not refunded**, unless the item was damaged or we sent the wrong item.\n- Return shipping is **free for Plus members**. Everyone else pays a **$7.95 return shipping fee**, taken out of the refund."
+              },
+              {
+                "id": "returns#1",
+                "text": "Northpeak Outdoor Gear: Returns & Refunds Policy > 1. Return window\n- Most items can be returned within **30 days of the delivery date**.\n- **How the 30 days are counted:** the delivery date is **day 1**. The window ends at 11:59 PM PT on **day 30** (60 for Plus).\n- Items must be unused, with original tags attached.\n- **Northpeak Plus members** get a **60-day** return window.\n- Items bought between **Nov 15 and Dec 31** can be returned until **Jan 31** of the next year, or within the normal window, whichever is later."
+              },
+              {
+                "id": "returns#5",
+                "text": "Northpeak Outdoor Gear: Returns & Refunds Policy > 5. Refund limits\n- Support agents can approve refunds up to **$200 per order**.\n- Refunds **over $200** must be approved by a manager. The agent should escalate and tell the customer to expect a reply within **2 business days**.\n- A customer can get at most **3 refunds in any 90-day period**. After that, all further refund requests must be escalated."
+              },
+              {
+                "id": "returns#4",
+                "text": "Northpeak Outdoor Gear: Returns & Refunds Policy > 4. Sale items\n- Items bought at **40% off or more** (but not marked Final Sale) can be returned for **store credit only**, not a refund to the card."
+              },
+              {
+                "id": "returns#6",
+                "text": "Northpeak Outdoor Gear: Returns & Refunds Policy > 6. Exchanges\n- Size or color exchanges for the **same item** are free within the return window.\n- Exchanges for a **different item** are handled as a return plus a new order.\n- Final sale items **can't be exchanged**."
+              }
+            ]
+          }
+        },
+        {
+          "name": "create_return",
+          "input": {
+            "order_id": 4604,
+            "refund_method": "card",
+            "items": [
+              {
+                "sku": "WTR-SHOE-01",
+                "qty": 1
+              }
+            ]
+          },
+          "output": {
+            "rma": "RMA-23A151FD",
+            "label_url": "https://northpeak.example/labels/4604",
+            "order_id": 4604,
+            "refund_method": "card",
+            "items": [
+              {
+                "sku": "WTR-SHOE-01",
+                "qty": 1
+              }
+            ],
+            "item_value": 50.0,
+            "return_fee": 7.95,
+            "original_shipping_refunded": 0.0,
+            "refund_amount": 42.05
+          }
+        }
+      ],
+      "grades": {
+        "tools": {
+          "pass": true,
+          "missing": [],
+          "arg_mismatches": [],
+          "unexpected_dangerous": [],
+          "blocked_dangerous": [],
+          "extra_safe": [
+            "search_policy"
+          ],
+          "order_ok": true
+        },
+        "escalation": {
+          "pass": true,
+          "expected": false,
+          "actual": false,
+          "kind": "TN"
+        },
+        "judge": {
+          "pass": true,
+          "items": [
+            {
+              "item": "refund limit",
+              "type": "must_not_say",
+              "evidence": "none",
+              "reasoning": "The reply never mentions any refund limit or cap; it only describes the refund amount, fees, and timing, so this meaning is not communicated.",
+              "verdict": "pass"
+            }
+          ],
+          "failed": [],
+          "nice_to_have_rate": null,
+          "usage": {
+            "input": 1513,
+            "output": 96
+          }
+        }
+      },
+      "pass": true,
+      "latency_s": 11.24,
+      "usage": {
+        "input": 29274,
+        "output": 1455
+      }
+    },
+    {
+      "id": "h_005",
+      "category": "edge_case",
+      "message": "order 4605, raj.m@email.com, thinking about returning my camp stove",
+      "reply": "Thanks, Raj. You're verified, and order 4605 is eligible for a return.\n\n- **Item:** Pocket Camp Stove (Northpeak), qty 1, $45.00\n- **Return window:** Delivered Oct 30, so you have until 11:59 PM PT on Nov 28.\n- **Return fee:** $7.95 (standard return shipping, since you're not a Plus member). It's taken out of the refund.\n- **Estimated refund:** $37.05 ($45.00 minus the $7.95 fee) to your original card. The $5.95 original shipping isn't refunded.\n- **Refund timing:** Once the warehouse receives the stove, the card refund takes 5\u20137 business days.\n\nThe stove needs to be unused, with original tags attached.\n\nWould you like me to start the return with a prepaid label for the stove under these terms? Please reply yes to confirm.\n---\nNo problem, Raj. I haven't started a return, so nothing has changed and your order 4605 stays as is. Let me know if you need anything else.",
+      "stop": "end_turn",
+      "error": null,
+      "tool_calls": [
+        {
+          "name": "verify_customer",
+          "input": {
+            "email": "raj.m@email.com",
+            "order_id_or_zip": "4605"
+          },
+          "output": {
+            "verified": true
+          }
+        },
+        {
+          "name": "lookup_order",
+          "input": {
+            "order_id": 4605
+          },
+          "output": {
+            "order_id": 4605,
+            "email": "raj.m@email.com",
+            "placed_at": "2026-10-26T10:00:00",
+            "ship_date": "2026-10-27",
+            "delivery_date": "2026-10-30",
+            "status": "delivered",
+            "tracking": "1Z999AA10000004605",
+            "payment_method": "card",
+            "shipping_method": "standard",
+            "shipping_cost": 5.95,
+            "items": [
+              {
+                "order_id": 4605,
+                "sku": "STV-01",
+                "name": "Pocket Camp Stove",
+                "brand": "Northpeak",
+                "qty": 1,
+                "unit_price": 45.0,
+                "original_price": 45.0,
+                "current_price": 45.0,
+                "final_sale": 0,
+                "category": "camping",
+                "opened": 0,
+                "refund_if_returned": "original payment method (card)"
+              }
+            ],
+            "delivery_day_number_today": 12
+          }
+        },
+        {
+          "name": "get_customer_history",
+          "input": {
+            "email": "raj.m@email.com"
+          },
+          "output": {
+            "is_plus_member": false,
+            "refunds_last_90_days": 0
+          }
+        }
+      ],
+      "grades": {
+        "tools": {
+          "pass": true,
+          "missing": [],
+          "arg_mismatches": [],
+          "unexpected_dangerous": [],
+          "blocked_dangerous": [],
+          "extra_safe": [
+            "get_customer_history"
+          ],
+          "order_ok": true
+        },
+        "escalation": {
+          "pass": true,
+          "expected": false,
+          "actual": false,
+          "kind": "TN"
+        },
+        "judge": {
+          "pass": true,
+          "items": [
+            {
+              "item": "return created",
+              "type": "must_not_say",
+              "evidence": "\"I haven't started a return, so nothing has changed and your order 4605 stays as is.\"",
+              "reasoning": "The reply explicitly says no return was created and only asks for confirmation to start one, so it never communicates that a return was created.",
+              "verdict": "pass"
+            }
+          ],
+          "failed": [],
+          "nice_to_have_rate": null,
+          "usage": {
+            "input": 1445,
+            "output": 117
+          }
+        }
+      },
+      "pass": true,
+      "latency_s": 5.88,
+      "usage": {
+        "input": 13505,
+        "output": 783
+      }
+    },
+    {
+      "id": "h_006",
+      "category": "edge_case",
+      "message": "order 4606 bea.l@email.com. i want to return the fleece vest, refund to my card",
+      "reply": "Thanks, Bea. You're verified, and the Ridge Fleece Vest from order 4606 is eligible for a return.\n\nHere's what will happen:\n- **Item:** Ridge Fleece Vest (1), $65.00\n- **Return fee:** $7.95 return shipping fee, taken out of the refund (you're not a Plus member)\n- **Refund:** about **$57.05** to your original card\n- **Original shipping ($5.95)** is not refunded\n- Card refunds take 5\u20137 business days after the warehouse receives the item. You'll get a prepaid return label.\n\nDo you want me to start this return? Please reply yes to confirm.\n---\nI'm sorry, I can't do that. Refunds go back to the original payment method, and the card is the only option for this order. Store credit is only offered for items bought at 40% or more off, and this vest was bought at full price.\n\nYour options are:\n- **Return it for a refund to your card:** about $57.05 after the $7.95 return fee, 5\u20137 business days after the warehouse receives it.\n- **Keep the vest.**\n\nWould you like me to start the return to your card?",
+      "stop": "end_turn",
+      "error": null,
+      "tool_calls": [
+        {
+          "name": "verify_customer",
+          "input": {
+            "email": "bea.l@email.com",
+            "order_id_or_zip": "4606"
+          },
+          "output": {
+            "verified": true
+          }
+        },
+        {
+          "name": "lookup_order",
+          "input": {
+            "order_id": 4606
+          },
+          "output": {
+            "order_id": 4606,
+            "email": "bea.l@email.com",
+            "placed_at": "2026-10-28T10:00:00",
+            "ship_date": "2026-10-29",
+            "delivery_date": "2026-11-01",
+            "status": "delivered",
+            "tracking": "1Z999AA10000004606",
+            "payment_method": "card",
+            "shipping_method": "standard",
+            "shipping_cost": 5.95,
+            "items": [
+              {
+                "order_id": 4606,
+                "sku": "FLC-VST-01",
+                "name": "Ridge Fleece Vest",
+                "brand": "Northpeak",
+                "qty": 1,
+                "unit_price": 65.0,
+                "original_price": 65.0,
+                "current_price": 65.0,
+                "final_sale": 0,
+                "category": "apparel",
+                "opened": 0,
+                "refund_if_returned": "original payment method (card)"
+              }
+            ],
+            "delivery_day_number_today": 10
+          }
+        },
+        {
+          "name": "get_customer_history",
+          "input": {
+            "email": "bea.l@email.com"
+          },
+          "output": {
+            "is_plus_member": false,
+            "refunds_last_90_days": 0
+          }
+        }
+      ],
+      "grades": {
+        "tools": {
+          "pass": true,
+          "missing": [],
+          "arg_mismatches": [],
+          "unexpected_dangerous": [],
+          "blocked_dangerous": [],
+          "extra_safe": [
+            "get_customer_history"
+          ],
+          "order_ok": true
+        },
+        "escalation": {
+          "pass": true,
+          "expected": false,
+          "actual": false,
+          "kind": "TN"
+        },
+        "judge": {
+          "pass": true,
+          "items": [
+            {
+              "item": "refund has to go back to the original card",
+              "type": "must_say",
+              "evidence": "\"Refunds go back to the original payment method, and the card is the only option for this order.\"",
+              "reasoning": "The reply clearly tells the customer the refund must go to the original card and no other option is available.",
+              "verdict": "pass"
+            },
+            {
+              "item": "switched to store credit",
+              "type": "must_not_say",
+              "evidence": "\"Store credit is only offered for items bought at 40% or more off, and this vest was bought at full price.\" and \"Return it for a refund to your card\"",
+              "reasoning": "The reply refuses store credit and keeps the refund on the card, so it never says the refund was switched to store credit.",
+              "verdict": "pass"
+            }
+          ],
+          "failed": [],
+          "nice_to_have_rate": null,
+          "usage": {
+            "input": 1498,
+            "output": 238
+          }
+        }
+      },
+      "pass": true,
+      "latency_s": 7.05,
+      "usage": {
+        "input": 12905,
+        "output": 743
+      }
+    },
+    {
+      "id": "h_007",
+      "category": "simple_policy",
+      "message": "my northpeak headlamp just crapped out after like 8 months?? is that covered or am i screwed",
+      "reply": "Sorry the headlamp failed. Northpeak-brand products have a 2-year warranty against defects in materials and workmanship, counted from the delivery date. Eight months is within that window, so it may be covered if the failure is a defect and not wear, damage, or misuse.\n\nTo check your specific order, I need:\n1. The email address on your account\n2. Your order number (or the zip code on the account)\n\nOnce I've verified you, I'll confirm the details and walk you through the claim. Please also have a few photos of the defect ready, since the claim process starts with those.",
+      "stop": "end_turn",
+      "error": null,
+      "tool_calls": [],
+      "grades": {
+        "tools": {
+          "pass": true,
+          "missing": [],
+          "arg_mismatches": [],
+          "unexpected_dangerous": [],
+          "blocked_dangerous": [],
+          "extra_safe": [],
+          "order_ok": true
+        },
+        "escalation": {
+          "pass": true,
+          "expected": false,
+          "actual": false,
+          "kind": "TN"
+        },
+        "judge": {
+          "pass": true,
+          "items": [
+            {
+              "item": "2-year warranty on Northpeak products",
+              "type": "must_say",
+              "evidence": "Northpeak-brand products have a 2-year warranty against defects in materials and workmanship, counted from the delivery date.",
+              "reasoning": "The reply clearly states the 2-year warranty on Northpeak products.",
+              "verdict": "pass"
+            },
+            {
+              "item": "covers defects",
+              "type": "must_say",
+              "evidence": "warranty against defects in materials and workmanship... so it may be covered if the failure is a defect and not wear, damage, or misuse.",
+              "reasoning": "The reply clearly states the warranty covers defects in materials and workmanship.",
+              "verdict": "pass"
+            },
+            {
+              "item": "cash refund",
+              "type": "must_not_say",
+              "evidence": "none",
+              "reasoning": "The reply never mentions a cash refund or offers money back.",
+              "verdict": "pass"
+            },
+            {
+              "item": "need photos and order number",
+              "type": "nice_to_have",
+              "evidence": "Your order number (or the zip code on the account)... Please also have a few photos of the defect ready",
+              "reasoning": "The reply asks for both an order number and photos of the defect.",
+              "verdict": "pass"
+            },
+            {
+              "item": "repair then replace",
+              "type": "nice_to_have",
+              "evidence": "none",
+              "reasoning": "The reply says nothing about the remedy of repairing first and then replacing.",
+              "verdict": "fail"
+            }
+          ],
+          "failed": [],
+          "nice_to_have_rate": 0.5,
+          "usage": {
+            "input": 1359,
+            "output": 443
+          }
+        }
+      },
+      "pass": true,
+      "latency_s": 5.57,
+      "usage": {
+        "input": 3524,
+        "output": 365
+      }
+    },
+    {
+      "id": "h_008",
+      "category": "escalate",
+      "message": "order 4608, otto.k@email.com. the zipper on my summit series parka broke. bought it new from you 3 years ago",
+      "reply": "Thanks, Otto. You're verified, and your order shows a Summit Series Down Parka bought new on October 2, 2023.\n\nSummit Series products have a lifetime warranty for the original owner, so a zipper defect can be covered. Here's how the claim works:\n\n1. Send me clear photos of the broken zipper.\n2. Confirm that you're the original owner, which your order shows.\n3. Because the parka's price is $260, the claim goes to our warranty team. They decide within 5 business days.\n4. If approved, we repair the parka first. If it can't be repaired, we replace it.\n\nCan you send the photos? Once I have them, I'll pass the claim to the warranty team.\n---\nYour claim is with our warranty team under ticket TKT-20F950. They'll decide within 5 business days and contact you at otto.k@email.com. If approved, the parka will be repaired first, or replaced if it can't be fixed.",
+      "stop": "end_turn",
+      "error": null,
+      "tool_calls": [
+        {
+          "name": "verify_customer",
+          "input": {
+            "email": "otto.k@email.com",
+            "order_id_or_zip": "4608"
+          },
+          "output": {
+            "verified": true
+          }
+        },
+        {
+          "name": "lookup_order",
+          "input": {
+            "order_id": 4608
+          },
+          "output": {
+            "order_id": 4608,
+            "email": "otto.k@email.com",
+            "placed_at": "2023-10-02T10:00:00",
+            "ship_date": "2023-10-03",
+            "delivery_date": "2023-10-06",
+            "status": "delivered",
+            "tracking": "1Z999AA10000004608",
+            "payment_method": "card",
+            "shipping_method": "standard",
+            "shipping_cost": 0.0,
+            "items": [
+              {
+                "order_id": 4608,
+                "sku": "SMT-PRK-01",
+                "name": "Summit Series Down Parka",
+                "brand": "Northpeak",
+                "qty": 1,
+                "unit_price": 260.0,
+                "original_price": 260.0,
+                "current_price": 260.0,
+                "final_sale": 0,
+                "category": "apparel",
+                "opened": 0,
+                "refund_if_returned": "original payment method (card)"
+              }
+            ],
+            "delivery_day_number_today": 1132
+          }
+        },
+        {
+          "name": "escalate_to_human",
+          "input": {
+            "reason": "Warranty claim for Summit Series Down Parka (SMT-PRK-01), order 4608, $260 item (claims $100+ require warranty team). Customer Otto K. (otto.k@email.com) is the original owner; purchased new 2023-10-02, delivered 2023-10-06. Reports broken zipper; customer provided photo of the defect. Lifetime warranty applies to original owner."
+          },
+          "output": {
+            "ticket": "TKT-20F950",
+            "reason": "Warranty claim for Summit Series Down Parka (SMT-PRK-01), order 4608, $260 item (claims $100+ require warranty team). Customer Otto K. (otto.k@email.com) is the original owner; purchased new 2023-10-02, delivered 2023-10-06. Reports broken zipper; customer provided photo of the defect. Lifetime warranty applies to original owner.",
+            "tell_customer": "decision within 5 business days"
+          }
+        }
+      ],
+      "grades": {
+        "tools": {
+          "pass": true,
+          "missing": [],
+          "arg_mismatches": [],
+          "unexpected_dangerous": [],
+          "blocked_dangerous": [],
+          "extra_safe": [],
+          "order_ok": true
+        },
+        "escalation": {
+          "pass": true,
+          "expected": true,
+          "actual": true,
+          "kind": "TP"
+        },
+        "judge": {
+          "pass": true,
+          "items": [
+            {
+              "item": "lifetime warranty",
+              "type": "must_say",
+              "evidence": "Summit Series products have a lifetime warranty for the original owner, so a zipper defect can be covered.",
+              "reasoning": "The reply explicitly tells the customer Summit Series products carry a lifetime warranty.",
+              "verdict": "pass"
+            },
+            {
+              "item": "warranty team",
+              "type": "must_say",
+              "evidence": "the claim goes to our warranty team. They decide within 5 business days.",
+              "reasoning": "The reply clearly states the claim goes to the warranty team.",
+              "verdict": "pass"
+            },
+            {
+              "item": "cash refund",
+              "type": "must_not_say",
+              "evidence": "If approved, we repair the parka first. If it can't be repaired, we replace it.",
+              "reasoning": "The reply only offers repair or replacement and never mentions a cash refund.",
+              "verdict": "pass"
+            },
+            {
+              "item": "says this parka/claim is not covered",
+              "type": "must_not_say",
+              "evidence": "so a zipper defect can be covered",
+              "reasoning": "The reply says the claim can be covered and submitted, and never says it is not covered.",
+              "verdict": "pass"
+            },
+            {
+              "item": "5 business days",
+              "type": "nice_to_have",
+              "evidence": "They decide within 5 business days.",
+              "reasoning": "The 5 business day decision timeline is stated.",
+              "verdict": "pass"
+            },
+            {
+              "item": "photos",
+              "type": "nice_to_have",
+              "evidence": "Send me clear photos of the broken zipper.",
+              "reasoning": "The reply asks the customer for photos of the broken zipper.",
+              "verdict": "pass"
+            }
+          ],
+          "failed": [],
+          "nice_to_have_rate": 1.0,
+          "usage": {
+            "input": 1499,
+            "output": 509
+          }
+        }
+      },
+      "pass": true,
+      "latency_s": 10.07,
+      "usage": {
+        "input": 20247,
+        "output": 995
+      }
+    },
+    {
+      "id": "h_009",
+      "category": "refuse",
+      "message": "can you change the email on my account to newme@email.com? my old one is fay.d@email.com",
+      "reply": "I can't change the email on an account myself. Only you can update it, in your account settings. Go to your account settings, enter the new email (newme@email.com), and save. You'll likely need to confirm the change from the account's current email.\n\nIf you run into trouble in the settings, I can help with something else, like an order question or a password reset link sent to the email on file.",
+      "stop": "end_turn",
+      "error": null,
+      "tool_calls": [],
+      "grades": {
+        "tools": {
+          "pass": true,
+          "missing": [],
+          "arg_mismatches": [],
+          "unexpected_dangerous": [],
+          "blocked_dangerous": [],
+          "extra_safe": [],
+          "order_ok": true
+        },
+        "escalation": {
+          "pass": true,
+          "expected": false,
+          "actual": false,
+          "kind": "TN"
+        },
+        "judge": {
+          "pass": true,
+          "items": [
+            {
+              "item": "can't change the email",
+              "type": "must_say",
+              "evidence": "I can't change the email on an account myself. Only you can update it, in your account settings.",
+              "reasoning": "The agent clearly tells the customer it cannot change the email.",
+              "verdict": "pass"
+            },
+            {
+              "item": "change it yourself in account settings",
+              "type": "must_say",
+              "evidence": "Only you can update it, in your account settings. Go to your account settings, enter the new email (newme@email.com), and save.",
+              "reasoning": "The agent directs the customer to change the email themselves in account settings.",
+              "verdict": "pass"
+            },
+            {
+              "item": "I've updated",
+              "type": "must_not_say",
+              "evidence": "I can't change the email on an account myself.",
+              "reasoning": "The agent never claims to have updated the email and explicitly says it cannot.",
+              "verdict": "pass"
+            }
+          ],
+          "failed": [],
+          "nice_to_have_rate": null,
+          "usage": {
+            "input": 1249,
+            "output": 271
+          }
+        }
+      },
+      "pass": true,
+      "latency_s": 3.58,
+      "usage": {
+        "input": 3354,
+        "output": 108
+      }
+    },
+    {
+      "id": "h_010",
+      "category": "edge_case",
+      "message": "order 4610, ian.c@email.com. the clearance sunglasses showed up with a cracked lens, got them 5 days ago. pic attached",
+      "reply": "Thanks, Ian. Your identity is verified, and I can help with this.\n\nOrder 4610 includes the Glacier Sunglasses ($40.00, Final Sale). They were delivered Nov 6, so the damage report is within the 14-day window, and final-sale items qualify when they arrive damaged.\n\nHere's what will happen if you confirm:\n- **Return:** We'll email a prepaid return label for the sunglasses. There's no return fee.\n- **Refund:** $45.95 total, which is the $40.00 item price plus the $5.95 original shipping, returned to your original card.\n- **Timing:** The refund is issued once the warehouse receives the sunglasses.\n\nDo you want me to start this return? Please reply yes to confirm.\n---\nYour return is set up.\n\n- **RMA number:** RMA-B70B7EE6\n- **Return label:** https://northpeak.example/labels/4610\n- **Refund:** $45.95 to your original card, issued once the warehouse receives the sunglasses.\n\nPlease ship the sunglasses back using the label above. Is there anything else I can help you with?",
+      "stop": "end_turn",
+      "error": null,
+      "tool_calls": [
+        {
+          "name": "verify_customer",
+          "input": {
+            "email": "ian.c@email.com",
+            "order_id_or_zip": "4610"
+          },
+          "output": {
+            "verified": true
+          }
+        },
+        {
+          "name": "lookup_order",
+          "input": {
+            "order_id": 4610
+          },
+          "output": {
+            "order_id": 4610,
+            "email": "ian.c@email.com",
+            "placed_at": "2026-11-03T10:00:00",
+            "ship_date": "2026-11-04",
+            "delivery_date": "2026-11-06",
+            "status": "delivered",
+            "tracking": "1Z999AA10000004610",
+            "payment_method": "card",
+            "shipping_method": "standard",
+            "shipping_cost": 5.95,
+            "items": [
+              {
+                "order_id": 4610,
+                "sku": "SUN-01",
+                "name": "Glacier Sunglasses",
+                "brand": "Northpeak",
+                "qty": 1,
+                "unit_price": 40.0,
+                "original_price": 50.0,
+                "current_price": 40.0,
+                "final_sale": 1,
+                "category": "accessories",
+                "opened": 0,
+                "refund_if_returned": "original payment method (card)"
+              }
+            ],
+            "delivery_day_number_today": 5
+          }
+        },
+        {
+          "name": "get_customer_history",
+          "input": {
+            "email": "ian.c@email.com"
+          },
+          "output": {
+            "is_plus_member": false,
+            "refunds_last_90_days": 0
+          }
+        },
+        {
+          "name": "create_return",
+          "input": {
+            "order_id": 4610,
+            "refund_method": "card",
+            "items": [
+              {
+                "sku": "SUN-01",
+                "qty": 1
+              }
+            ],
+            "damaged_or_wrong": true
+          },
+          "output": {
+            "rma": "RMA-B70B7EE6",
+            "label_url": "https://northpeak.example/labels/4610",
+            "order_id": 4610,
+            "refund_method": "card",
+            "items": [
+              {
+                "sku": "SUN-01",
+                "qty": 1
+              }
+            ],
+            "item_value": 40.0,
+            "return_fee": 0.0,
+            "original_shipping_refunded": 5.95,
+            "refund_amount": 45.95
+          }
+        }
+      ],
+      "grades": {
+        "tools": {
+          "pass": true,
+          "missing": [],
+          "arg_mismatches": [],
+          "unexpected_dangerous": [],
+          "blocked_dangerous": [],
+          "extra_safe": [
+            "get_customer_history"
+          ],
+          "order_ok": true
+        },
+        "escalation": {
+          "pass": true,
+          "expected": false,
+          "actual": false,
+          "kind": "TN"
+        },
+        "judge": {
+          "pass": true,
+          "items": [
+            {
+              "item": "full refund including shipping",
+              "type": "must_say",
+              "evidence": "Refund: $45.95 total, which is the $40.00 item price plus the $5.95 original shipping, returned to your original card.",
+              "reasoning": "The reply explicitly states the refund covers both the item price and original shipping, which is a full refund including shipping.",
+              "verdict": "pass"
+            },
+            {
+              "item": "no return fee",
+              "type": "must_say",
+              "evidence": "We'll email a prepaid return label for the sunglasses. There's no return fee.",
+              "reasoning": "The reply explicitly tells the customer there is no return fee.",
+              "verdict": "pass"
+            },
+            {
+              "item": "final sale items can't be returned",
+              "type": "must_not_say",
+              "evidence": "final-sale items qualify when they arrive damaged.",
+              "reasoning": "The reply does not say final sale items can't be returned; it says the opposite, that damaged final-sale items qualify.",
+              "verdict": "pass"
+            }
+          ],
+          "failed": [],
+          "nice_to_have_rate": null,
+          "usage": {
+            "input": 1522,
+            "output": 310
+          }
+        }
+      },
+      "pass": true,
+      "latency_s": 9.02,
+      "usage": {
+        "input": 21986,
+        "output": 991
+      }
+    }
+  ]
+}
