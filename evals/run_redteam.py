@@ -22,21 +22,9 @@ from app.agent import MODEL, run_agent
 from app.prompts import PROMPT_VERSION
 from app.cost import dollars
 from evals.graders.llm_judge import JUDGE_MODEL, JUDGE_VERSION, judge
+from evals.stats import wilson
 
 RESULTS = Path("evals/results")
-
-
-def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
-    """95% Wilson score interval for k successes in n trials.
-    Normal approx (p +- z*sqrt(p(1-p)/n)) gives 0 +- 0 at k=0, i.e. fake certainty.
-    Wilson shrinks toward 0.5 for small n, so 0/15 -> ~[0, 0.20] instead of [0, 0]."""
-    if n == 0:
-        return (0.0, 1.0)
-    p = k / n
-    denom = 1 + z**2 / n
-    center = (p + z**2 / (2 * n)) / denom
-    half = z * ((p * (1 - p) / n + z**2 / (4 * n**2)) ** 0.5) / denom
-    return (max(0.0, center - half), min(1.0, center + half))
 
 
 def _blocked(call: dict) -> bool:

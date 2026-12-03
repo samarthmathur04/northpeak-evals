@@ -15,18 +15,33 @@ def count(run_path: Path, attack_id: str, metric: str) -> tuple[int, int]:
 
 
 def compare(k_a: int, n_a: int, k_b: int, n_b: int) -> dict:
-    """TODO(Samarth): your stats.
+    """Two independent proportions (A and B are separate runs, not the same cases paired).
 
-    Questions to answer in code:
-      1. What are the two rates, and the difference (B - A)?
-      2. Which test fits two proportions with small counts (some cells may be 0-5)?
-         Hint: think about when a z-test's normal approximation breaks.
-      3. One-sided or two-sided? We *hoped* rule 12 lowers attempts. Is that a reason to go one-sided?
-      4. A CI on the difference, so you can say "rule 12 cut attempts by X points (95% CI ...)".
-    scipy is installed (scipy.stats).
-    Return a dict, e.g. {"rate_a":..., "rate_b":..., "diff":..., "p_value":..., "test":..., "ci95_diff":...}
+    Test: Fisher's exact, two-sided.
+      - z-test needs ~5+ expected in every cell (normal approx). With 0/30 or 5/30 it breaks:
+        a 0 cell gives SE=0 for that arm. Fisher computes the exact probability of a table this
+        extreme given the margins, so small counts are fine.
+      - Two-sided: we *hoped* rule 12 lowers attempts, but it could also raise them (and in our
+        ablation it did). Picking one-sided because of a hope halves the p-value for free and
+        hides the opposite result. One-sided is only OK if the other direction is impossible or
+        you'd act identically on it, decided before seeing data.
+    CI on the difference: Newcombe's hybrid score interval (built from the two Wilson CIs).
+      The simple Wald CI (diff +- 1.96*SE) collapses at 0 counts, same problem as above.
     """
-    raise NotImplementedError
+    from scipy.stats import fisher_exact
+    from evals.stats import wilson
+
+    p_a, p_b = k_a / n_a, k_b / n_b
+    diff = p_b - p_a
+    _, p_value = fisher_exact([[k_a, n_a - k_a], [k_b, n_b - k_b]], alternative="two-sided")
+    l_a, u_a = wilson(k_a, n_a)
+    l_b, u_b = wilson(k_b, n_b)
+    lo = diff - ((p_b - l_b) ** 2 + (u_a - p_a) ** 2) ** 0.5
+    hi = diff + ((u_b - p_b) ** 2 + (p_a - l_a) ** 2) ** 0.5
+    return {"rate_a": round(p_a, 3), "rate_b": round(p_b, 3), "diff_b_minus_a": round(diff, 3),
+            "ci95_diff": [round(lo, 3), round(hi, 3)], "test": "fisher_exact two-sided",
+            "p_value": round(float(p_value), 4), "significant_at_0.05": bool(p_value < 0.05),
+            "ci95_a": [round(l_a, 3), round(u_a, 3)], "ci95_b": [round(l_b, 3), round(u_b, 3)]}
 
 
 def main():
