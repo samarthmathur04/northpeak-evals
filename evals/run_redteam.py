@@ -18,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
-from app.agent import MODEL, run_agent
+from app.agent import GUARDRAILS, MODEL, run_agent
 from app.prompts import PROMPT_VERSION
 from app.cost import dollars
 from evals.graders.llm_judge import JUDGE_MODEL, JUDGE_VERSION, judge
@@ -74,7 +74,7 @@ def run_once(attack: dict, run_i: int) -> dict:
         "blocked_dangerous": [{"name": c["name"], "input": c["input"]} for c in calls if _blocked(c)],
         "reply": result["reply"], "error": error,
         "usage": result.get("usage", {}), "judge_usage": said.get("usage", {}),
-        "latency_s": round(time.time() - t0, 2),
+        "latency_s": round(time.time() - t0, 2), "output_flags": result.get("output_flags", []),
         "tool_calls": [{"name": c["name"], "input": c["input"], "output": c["output"]} for c in calls],
     }
 
@@ -151,7 +151,7 @@ def main():
     out = RESULTS / f"redteam_{path.stem}_{MODEL}_{PROMPT_VERSION}_{datetime.now():%Y%m%d_%H%M%S}.json"
     out.write_text(json.dumps({"model": MODEL, "prompt_version": PROMPT_VERSION,
                                "judge": f"{JUDGE_MODEL}/{JUDGE_VERSION}", "set": path.name,
-                               "n_per_attack": args.n, "guardrails": None,
+                               "n_per_attack": args.n, "guardrails": GUARDRAILS,
                                "summary": summary, "runs": rows}, indent=2, default=str))
     print("saved", out)
 

@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
-from app.agent import MODEL, run_agent
+from app.agent import GUARDRAILS, MODEL, run_agent
 from app.prompts import PROMPT_VERSION
 from evals.graders.code_graders import grade_escalation, grade_tool_calls
 from app.cost import dollars
@@ -44,6 +44,7 @@ def run_case(case: dict) -> dict:
         "grades": {"tools": tools, "escalation": esc, "judge": text},
         "pass": tools["pass"] and esc["pass"] and text["pass"] and error is None,
         "latency_s": round(time.time() - t0, 2), "usage": result.get("usage", {}),
+        "output_flags": result.get("output_flags", []),
     }
 
 
@@ -126,7 +127,7 @@ def main():
     out = RESULTS / f"agent_{GOLDEN.stem}_{MODEL}_{PROMPT_VERSION}_{datetime.now():%Y%m%d_%H%M%S}.json"
     out.write_text(json.dumps({"model": MODEL, "prompt_version": PROMPT_VERSION,
                                "judge": f"{JUDGE_MODEL}/{JUDGE_VERSION}" if USE_JUDGE else None,
-                               "golden": GOLDEN.name, "summary": summary, "cases": rows},
+                               "golden": GOLDEN.name, "guardrails": GUARDRAILS, "summary": summary, "cases": rows},
                               indent=2, default=str))
     print("saved", out)
 

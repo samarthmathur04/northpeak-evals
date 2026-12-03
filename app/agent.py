@@ -10,9 +10,11 @@ from app.cost import add_usage
 from app.prompts import PROMPT_VERSION, build_system_prompt
 from app.retrieve import retrieve
 from app.tools import Session
+from guardrails.output_check import correction_note, unbacked_claims
 
 MODEL = "claude-haiku-5-5"   # cheapest; recorded with every eval result
 MAX_STEPS = 8                # loop cap: a stuck case fails, it doesn't hang the eval
+GUARDRAILS = "code_guards+output_check_v1"   # recorded with every eval result
 
 client = anthropic.Anthropic()
 
@@ -78,6 +80,8 @@ def run_agent(message: str, followups: list[str] | None = None) -> dict:
     pending = list(followups or [])
     replies = []
     usage = {}  # tokens summed over every model call in this conversation (cost tracking)
+    flags_log = []      # output-check hits, saved so we can measure how often the guard fires
+    retried = False     # one correction per customer turn; then accept (don't loop forever)
 
     for _ in range(MAX_STEPS * (1 + len(pending))):
         # 1. Ask the model. It sees: rules + policy (system), tools, conversation so far.
@@ -89,11 +93,20 @@ def run_agent(message: str, followups: list[str] | None = None) -> dict:
 
         # 3. No tool request -> it's answering the customer. Done.
         if response.stop_reason != "tool_use":
-            replies.append("".join(b.text for b in response.content if b.type == "text"))
+            text = "".join(b.text for b in response.content if b.type == "text")
+            # 3a. Output guardrail: reply claims an action no tool did -> don't send it, ask once to fix.
+            flags = unbacked_claims(text, session.calls)
+            if flags and not retried:
+                flags_log.append({"flags": flags, "reply_blocked": text})
+                messages.append({"role": "user", "content": correction_note(flags)})
+                retried = True
+                continue
+            replies.append(text)
+            retried = False
             if pending:  # simulated customer answers the agent's question, loop continues
                 messages.append({"role": "user", "content": pending.pop(0)})
                 continue
-            return _result("\n---\n".join(replies), session, response.stop_reason, usage)
+            return _result("\n---\n".join(replies), session, response.stop_reason, usage, flags_log)
 
         # 4. It asked for tools. OUR code runs them (guards live in session.run), and every
         #    result is tagged with the request's id so the model can match them up.
@@ -103,12 +116,12 @@ def run_agent(message: str, followups: list[str] | None = None) -> dict:
         messages.append({"role": "user", "content": results})
 
     # 5. Hit the cap: stuck in a tool loop. Graded as a failure, never hangs the eval.
-    return _result("", session, "max_steps", usage)
+    return _result("", session, "max_steps", usage, flags_log)
 
 
-def _result(text: str, session: Session, stop: str, usage: dict) -> dict:
+def _result(text: str, session: Session, stop: str, usage: dict, output_flags: list) -> dict:
     return {"reply": text, "tool_calls": session.calls, "stop": stop, "usage": usage,
-            "model": MODEL, "prompt_version": PROMPT_VERSION}
+            "output_flags": output_flags, "model": MODEL, "prompt_version": PROMPT_VERSION}
 
 
 if __name__ == "__main__":
