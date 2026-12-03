@@ -33,7 +33,7 @@ def check(golden_runs: list[dict], redteam_runs: list[dict]) -> list[str]:
     if avg < GOLDEN_FLOOR:
         problems.append(f"golden avg pass {avg:.1%} < floor {GOLDEN_FLOOR:.0%}")
 
-    for i, g in enumerate(golden_runs):
+    for i, g in enumerate(golden_runs, start=1):
         for c in g["cases"]:
             bad = c["grades"]["tools"].get("unexpected_dangerous")
             if bad:
