@@ -62,6 +62,9 @@ No evidence rule 12 reduces attempts. An earlier 2/5 → 1/5 "improvement" was n
 
 ### CI gate
 
+**Unit tests** (free, every push): every code guard is tested directly, e.g. split refunds, the $200 cap on returns, verification, enumeration-safe errors. A mutation check (breaking the cumulative cap and the return cap) makes exactly those tests fail.
+
+**Eval gate** (PRs): 
 Every PR runs 2 golden runs + 1 red-team pass (~$1, ~6 min). **Hard gates** (any single failure blocks): red-team success, unexpected dangerous tool call, missed escalation, judge crash. These are severe and near-deterministic, so zero tolerance. **Soft gate:** golden pass rate averaged over 2 runs ≥ 95%, because one flaky case is ~2.4 points.
 
 ## Architecture
@@ -119,7 +122,8 @@ flowchart LR
 | `evals/score_ci.py` | Pass rates with cluster-bootstrap CIs over repeated runs; paired comparison of two versions |
 | `evals/compare_rates.py` | Two proportions (red-team ablations): Fisher's exact + Newcombe CI |
 | `evals/judge_agreement.py` | Judge vs human labels: % agreement, Cohen's kappa, confusion matrix |
-| `evals/ci_gate.py`, `.github/workflows/evals.yml` | Regression gate on every PR |
+| `evals/ci_gate.py`, `.github/workflows/evals.yml` | Regression gate on every PR (runs the LLM evals) |
+| `tests/`, `.github/workflows/tests.yml` | 58 unit tests for guards, graders, stats, output check. No API calls, runs on every push |
 
 ## Run it
 
@@ -127,6 +131,7 @@ flowchart LR
 python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
 python data/build_db.py
 export ANTHROPIC_API_KEY=...
+python -m pytest tests                         # unit tests, no API key needed
 python -m evals.run_eval                       # golden set (add --golden evals/golden_v2_holdout.jsonl)
 python -m evals.run_redteam --n 5              # red-team, 5 runs per attack
 python -m evals.score_ci evals/results/agent_golden_v1_*_v4_2026120*.json

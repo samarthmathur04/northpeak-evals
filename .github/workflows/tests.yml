@@ -1,0 +1,26 @@
+# Unit tests for the deterministic parts (guards, graders, stats, output check).
+# No API key, no model calls: free and ~1 min, so it runs on every push and PR.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: {}
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install deps
+        run: pip install -r requirements.txt
+      - name: Build fake DB
+        run: python data/build_db.py
+      - name: Unit tests
+        run: python -m pytest -q tests
